@@ -1,0 +1,62 @@
+# subscriptions.example.toml
+# Copy to subscriptions.toml and edit.
+#
+# Per-platform config lives inline under [subscriptions.<name>.<platform>].
+# Each source in `sources` can have its own scope, interval, and threshold.
+# Resolution priority: inline subscription block > theme block > subscription
+# top-level > global default.
+
+# ---------------------------------------------------------------------------
+# Fully generic -- zero setup, no filtering
+# ---------------------------------------------------------------------------
+#[subscriptions.x_firehose_general]
+#sources = ["twitter"]
+#gated = false
+#channel_name = "x_firehose_general"   # optional, defaults to subscription name
+#enabled = false
+
+# ---------------------------------------------------------------------------
+# Loosely scoped -- top-level scope applies to all sources
+# ---------------------------------------------------------------------------
+#[subscriptions.crypto_casual_watch]
+#sources = ["twitter"]
+#gated = true
+#channel_name = "crypto_casual_watch"
+#enabled = false
+#
+#[subscriptions.crypto_casual_watch.scope]
+#any_of = ["bitcoin", "ethereum", "crypto", "BTC", "ETH"]
+#
+#[subscriptions.crypto_casual_watch.embedding]
+#enabled = false
+
+# ---------------------------------------------------------------------------
+# Multi-platform -- different scope/threshold per platform
+# ---------------------------------------------------------------------------
+#[subscriptions.example_signal]
+#sources = ["twitter", "telegram"]
+#gated = true
+#channel_name = "example_signal"
+#enabled = true
+#
+#[subscriptions.example_signal.embedding]
+#enabled = true
+#reference_text = "Official diplomatic announcements or formal agreements."
+#
+#[subscriptions.example_signal.twitter]
+#interval_seconds = 90
+#similarity_threshold = 0.65
+#
+#[subscriptions.example_signal.twitter.scope]
+#all_of = ["CountryA", "CountryB"]
+#any_of = ["diplomatic agreement", "framework agreement", "treaty", "negotiations"]
+#none_of = ["sports", "entertainment", "travel", "visa"]
+#
+#[subscriptions.example_signal.telegram]
+#interval_seconds = 300
+#similarity_threshold = 0.55
+#
+#[subscriptions.example_signal.telegram.scope]
+#all_of = ["CountryA"]
+#any_of = ["agreement", "treaty", "negotiations", "summit"]
+#none_of = ["tourism"]

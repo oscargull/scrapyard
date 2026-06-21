@@ -1,0 +1,48 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv/
+venv/
+
+# Testing / coverage
+.pytest_cache
+.coverage
+htmlcov/
+
+# Secrets (consolidated -- credentials, wireguard configs, private keys)
+secrets/
+
+# Storage (runtime SQLite DB + WAL/journal sidecars)
+storage/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Real config files (ship only *.example.toml)
+config/config.toml
+config/platforms.toml
+config/sites.toml
+config/subscriptions.toml
+config/themes.toml
+
+# Runtime / debug output
+debug/
+
+# Environment
+.env
+
+# Local agent config / session state
+.claude/
+.codex/
+.grok/
+.plans/
+
+# OS cruft
+.DS_Store

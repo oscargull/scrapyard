@@ -1,0 +1,70 @@
+# themes.example.toml
+# Copy to themes.toml and edit.
+#
+# Themes define WHAT to monitor. Each platform section defines the scope and
+# search parameters for that platform. Platform config (clusters, accounts,
+# proxies) lives in platforms.toml and references themes via assigned_themes.
+
+# ---------------------------------------------------------------------------
+# Iran nuclear program monitoring
+# ---------------------------------------------------------------------------
+[themes.iran_nuclear]
+embedding_enabled = true
+reference_text = "Iran nuclear program, uranium enrichment, IAEA inspections, diplomatic negotiations"
+
+[themes.iran_nuclear.twitter]
+interval_seconds = 90
+similarity_threshold = 0.65
+
+[themes.iran_nuclear.twitter.scope]
+all_of = ["Iran", "US"]
+any_of = [
+    "nuclear deal", "JCPOA", "framework agreement", "memorandum of understanding",
+    "sanctions relief", "uranium enrichment", "nuclear program", "diplomatic pact"
+]
+none_of = [
+    "north korea", "russia", "china", "oil market forecast",
+    "gas prices", "crypto regulation", "routine travel visa"
+]
+
+# Telegram override -- different keyword set tuned for channel discourse
+#[themes.iran_nuclear.telegram]
+#interval_seconds = 300
+#similarity_threshold = 0.75
+
+#[themes.iran_nuclear.telegram.scope]
+#all_of = ["nuclear"]
+#any_of = ["enrichment", "reactor", "sanctions", "IAEA"]
+#none_of = ["hotel", "tourism"]
+
+# ---------------------------------------------------------------------------
+# Moscow military strikes
+# ---------------------------------------------------------------------------
+[themes.moscow_strikes]
+embedding_enabled = true
+reference_text = "Military strikes, explosions, drone attacks, or air defense activity in or near Moscow"
+
+[themes.moscow_strikes.twitter]
+interval_seconds = 60
+similarity_threshold = 0.5
+
+[themes.moscow_strikes.twitter.scope]
+all_of = ["Moscow"]
+any_of = ["strike", "drone", "explosion", "attack", "military", "air defense"]
+none_of = [
+    "hotel", "tour", "visa", "flight", "vacation",
+    "watch factory", "dial", "movement"
+]
+
+# ---------------------------------------------------------------------------
+# Crypto markets (light monitoring)
+# ---------------------------------------------------------------------------
+[themes.crypto_markets]
+embedding_enabled = false
+
+[themes.crypto_markets.twitter]
+interval_seconds = 120
+
+[themes.crypto_markets.twitter.scope]
+any_of = ["bitcoin", "ethereum", "crypto", "BTC", "ETH", "DeFi", "blockchain"]
+none_of = ["airdrop", "giveaway", "follow for follow"]

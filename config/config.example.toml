@@ -1,0 +1,73 @@
+# general configuration example
+
+# data publishing
+[valkey]
+host = "127.0.0.1"
+port = 6379
+db = 0
+# stream prefix; stream keys are <prefix>:<subscription_name>
+stream_prefix = "data_feed"
+
+# local db
+[storage]
+sqlite_path = "storage/scrapyard.db"
+# optional raw history table for analytics/debugging
+raw_history = false
+
+# embeddings
+[embeddings]
+model = "nomic-embed-text-v1"
+endpoint = "http://127.0.0.1:11434/v1/embeddings"  # openai compatible endpoint
+batch_size = 4
+# similarity threshold - can be overridden per-subscription
+default_similarity_threshold = 0.75
+
+# relevance filtering
+[filtering]
+min_content_length = 40 # minimum content length (chars) before a match is flagged full confidence
+
+# scheduler - main search loop
+[scheduler]
+default_interval_seconds = 300    # default per-channel search interval 
+min_interval_seconds = 60         # hard floor enforced
+refresh_interval_seconds = 60   # how often to diff tasks vs registry
+
+# SOCKS5 proxy containers for VPN
+[proxy]
+# Each entry is a container (microsocks + WireGuard) that scrapers route through. Cluster → proxy assignment lives in platforms.toml.
+
+[proxy.us_slow]
+control_api = "http://127.0.0.1:18080"
+socks5 = "socks5://127.0.0.1:11080"
+rotation_interval_hours = 48       # ~2 days, slow rotation e.g. Telegram channels with phone-number-based geo-locking
+country_filter = "us"              # match relay country to phone-number origin
+
+[proxy.fast]
+control_api = "http://127.0.0.1:18081"
+socks5 = "socks5://127.0.0.1:11081"
+rotation_interval_hours = 4        # twitter-style or generalist "every few hours"
+country_filter = ""                # no country constraint
+
+[proxy.fast_alt]
+control_api = "http://127.0.0.1:18082"
+socks5 = "socks5://127.0.0.1:11082"
+rotation_interval_hours = 4
+country_filter = ""
+
+# MCP server for on-demand clients
+# other clients may subscribe directly to valkey or websocket(?)
+[mcp]
+host = "0.0.0.0"
+port = 8765
+
+# Deduplication
+[dedup]
+# TTL for seen (subscription, item) dedup keys in seconds (default 24h).
+# After this window an item is eligible for re-processing. Set to 0 to
+# disable dedup entirely (not recommended -- see dec-015).
+ttl_seconds = 86400
+
+# Logging
+[logging]
+level = "INFO"                     # DEBUG/INFO/WARNING/ERROR
+format = "json"                    # json/plain

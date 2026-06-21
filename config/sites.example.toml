@@ -1,0 +1,67 @@
+# Copy to sites.toml and edit.
+
+# TODO Per-site configuration for the generic tiered web-fetch chain
+
+# tiered extraction:
+#   0-1 = httpx (plain or with custom headers)
+#   1   = curl_cffi (TLS fingerprint impersonation)
+#   2   = httpx + reverse-engineered endpoint/headers
+#   3   = Playwright (headless, no stealth)
+#   4   = Playwright + stealth plugins
+#
+
+
+# plain site example
+[sites.example_news_site]
+tier = 1
+base_url = "https://example-news-site.com"
+proxy = "fast"
+
+[sites.example_news_site.endpoints]
+search = "/api/v2/search"
+article = "/api/v2/article/{id}"
+
+[sites.example_news_site.headers]
+"User-Agent" = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+
+[sites.example_news_site.session]
+login_required = false
+
+
+
+# structured extraction example
+[sites.aliexpress_example]
+tier = 3
+base_url = "https://www.aliexpress.com"
+proxy = "whatever"
+
+[aliexpress_example.endpoints]
+product_search = "/wholesale"
+product_detail = "/item/{id}.html"
+
+[sites.aliexpress_example.session]
+login_required = false
+
+[sites.aliexpress_example.extraction]
+price_selector = ".product-price-value"
+currency_selector = ".currency-symbol"
+
+
+
+# walled site example
+[sites.example_walled_site]
+tier = 4
+base_url = "https://example-walled-site.com"
+proxy = "fast_alt"
+
+[sites.example_walled_site.endpoints]
+posts = "/internal/_/feed"          # weirdly-named endpoint found via devtools
+
+[sites.example_walled_site.headers]
+"X-App-Token" = "REPLACE_ME_VIA_CREDENTIALS_NOT_HERE"   # placeholder only --
+# real tokens belong in secrets/, referenced here by key name in
+# practice, not hardcoded -- shown as a placeholder for structure only.
+
+[sites.example_walled_site.session]
+login_required = true
+cookie_file = "secrets/example_walled_site_cookies.json"

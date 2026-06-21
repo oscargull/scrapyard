@@ -1,0 +1,27 @@
+FROM python:3.12-alpine
+
+RUN apk add --no-cache \
+    wireguard-tools \
+    curl \
+    iproute2 \
+    iptables \
+    ip6tables \
+ && apk add --no-cache microsocks \
+    --repository=https://dl-cdn.alpinelinux.org/alpine/edge/testing \
+    --repository=https://dl-cdn.alpinelinux.org/alpine/edge/community
+
+# wg-quick calls resolvconf for DNS, but it doesn't work in a container
+# (no init system). DNS is handled via /etc/resolv.conf in entrypoint.sh,
+# so we replace resolvconf with a no-op shim.
+RUN printf '#!/bin/sh\nexit 0\n' > /usr/local/bin/resolvconf && chmod +x /usr/local/bin/resolvconf
+
+RUN pip install --no-cache-dir fastapi uvicorn
+
+WORKDIR /app
+
+COPY control_api.py /app/control_api.py
+COPY entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
+
+EXPOSE 1080 8080
+ENTRYPOINT ["/entrypoint.sh"]

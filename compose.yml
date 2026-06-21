@@ -1,0 +1,72 @@
+services:
+
+  valkey:
+    image: valkey/valkey:8
+    container_name: scrapyard-valkey
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - ./config/valkey.conf:/usr/local/etc/valkey/valkey.conf:ro
+      - valkey_data:/data
+    command: ["valkey-server", "/usr/local/etc/valkey/valkey.conf"]
+    restart: unless-stopped
+
+
+  proxy-us-slow:
+    build:
+      context: ./wg-pool
+      dockerfile: Containerfile
+    security_opt:
+      - "label=disable"
+    cap_add: [NET_ADMIN]
+    devices: ["/dev/net/tun"]
+    ports:
+      - "127.0.0.1:11080:1080"
+      - "127.0.0.1:18080:8080"
+    volumes:
+      - ./secrets/wireguard:/etc/wireguard:ro
+
+  proxy-fast:
+    build:
+      context: ./wg-pool
+      dockerfile: Containerfile
+    security_opt:
+      - "label=disable"
+    cap_add: [NET_ADMIN]
+    devices: ["/dev/net/tun"]
+    ports:
+      - "127.0.0.1:11081:1080"
+      - "127.0.0.1:18081:8080"
+    volumes:
+      - ./secrets/wireguard:/etc/wireguard:ro
+
+  proxy-fast-alt:
+    build:
+      context: ./wg-pool
+      dockerfile: Containerfile
+    security_opt:
+      - "label=disable"
+    cap_add: [NET_ADMIN]
+    devices: ["/dev/net/tun"]
+    ports:
+      - "127.0.0.1:11082:1080"
+      - "127.0.0.1:18082:8080"
+    volumes:
+      - ./secrets/wireguard:/etc/wireguard:ro
+  # extra proxy container — not yet assigned to any platform
+  proxy-extra:
+    build:
+      context: ./wg-pool
+      dockerfile: Containerfile
+    security_opt:
+      - "label=disable"
+    cap_add: [NET_ADMIN]
+    devices: ["/dev/net/tun"]
+    ports:
+      - "127.0.0.1:11083:1080"
+      - "127.0.0.1:18083:8080"
+    volumes:
+      - ./secrets/wireguard:/etc/wireguard:ro
+
+volumes:
+  valkey_data:
